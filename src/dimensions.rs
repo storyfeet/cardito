@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 use templito::TData;
 
-pub struct Spread {
+struct Spread {
     start: f64,
     step: f64,
 }

@@ -104,6 +104,17 @@ impl TemplateSet {
     }
 
     ///@return Path of written file
+
+    pub fn build_pages<'a, IT: Clone + Iterator<Item = (usize, (&'a Card, usize, usize))>>(
+        &self,
+        mut cards: IT,
+        bc: &mut BuildConfig,
+    )-> anyhow::Result<()>{
+             
+            
+        Ok(())
+    }
+
     pub fn build_page_file<'a, IT: Iterator<Item = (usize, (&'a Card, usize, usize))>>(
         &self,
         n: usize,
@@ -121,20 +132,5 @@ impl TemplateSet {
         )?;
         std::fs::write(&path, s).e_string(format!("cannot write file {:?}", &path))?;
         Ok(Some(path))
-    }
-
-    pub fn build_page_files<'a, IT: Iterator<Item = (usize, (&'a Card, usize, usize))>>(
-        &self,
-        mut cards: IT,
-        bc: &mut BuildConfig,
-    ) -> anyhow::Result<Vec<String>> {
-        //Get the right template files
-        let mut i = 0;
-        let mut res = Vec::new();
-        while let Some(s) = self.build_page_file(i, &mut cards, bc)? {
-            res.push(s);
-            i += 1;
-        }
-        Ok(res)
     }
 }

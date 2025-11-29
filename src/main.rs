@@ -4,6 +4,7 @@ mod imports;
 mod spread;
 mod template_set;
 mod templates;
+mod page_builder;
 
 use card_format::Card;
 use clap::*;
@@ -12,6 +13,7 @@ use spread::SpreadIter;
 use template_set::TemplateSet;
 use templito::func_man::{BasicFuncs, FuncManager as FMan};
 use templito::TData;
+use page_builder::PageBuilder;
 
 fn main() -> anyhow::Result<()> {
     let clp = Command::new("Cardito")
@@ -47,6 +49,7 @@ fn main() -> anyhow::Result<()> {
             arg!(--fpath_temp [fpath_temp] "A Template describing where the front files will output"),
             arg!(--bpath_temp [fpath_temp] "A Template describing where the back files will output"),
             arg!(-i --imports [imports] "Location of any templates to with global functions").max_values(100),
+            arg!(-m --multipage "Put all the output in one file"),
         ]))
         .subcommand(Command::new("table").about("Print table of key values").args(&[
                 arg!(<card_file> "The name of the card file" ),
@@ -101,28 +104,23 @@ pub fn build_cards(clp: &ArgMatches, fman: BasicFuncs) -> anyhow::Result<()> {
 
     //todo spread cards
 
-    let mut done = false;
-    let mut flist = Vec::new();
-    if let Some(tset) = TemplateSet::try_new("front", &bc.config, &mut bc.tman)? {
-        flist = tset.build_page_files(SpreadIter::new(&cards).enumerate(), &mut bc)?;
-        done = true;
-    }
 
-    let mut blist = Vec::new();
-    if let Some(tset) = TemplateSet::try_new("back", &bc.config, &mut bc.tman)? {
-        bc.set_reverse(true);
-        blist = tset.build_page_files(SpreadIter::new(&cards).enumerate(), &mut bc)?;
-        done = true;
-    }
+    let builder = PageBuilder::new(
+        TemplateSet::try_new("front", &bc.config, &mut bc.tman)?.unwrap(),
+        TemplateSet::try_new("back", &bc.config, &mut bc.tman)?,
+    );
 
-    for f in itertools::interleave(flist, blist) {
-        println!("{}", f);
-    }
-
-    if !done {
+    let flist = builder.build_page_files(SpreadIter::new(&cards).enumerate(), &mut bc)?;
+    
+    if flist.len() == 0 {
         println!(r#"Nothing to make please add a global template for either "front" or "back""#);
         println!(r#"Hint "{{{{@global front}}}}...{{{{/global}}}}"#);
     }
+
+    for f in flist {
+        println!("{}", f);
+    }
+
 
     Ok(())
 }

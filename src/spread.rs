@@ -6,6 +6,16 @@ pub struct SpreadIter<'a> {
     pos: usize,
 }
 
+impl<'a> Clone for SpreadIter<'a> {
+    fn clone(&self) -> Self {
+        return SpreadIter {
+            cards: self.cards,
+            n: self.n,
+            pos: self.pos,
+        };
+    }
+}
+
 impl<'a> SpreadIter<'a> {
     pub fn new(cards: &'a [Card]) -> Self {
         let n = cards.get(0).map(|c| c.num).unwrap_or(0);

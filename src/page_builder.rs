@@ -46,13 +46,13 @@ impl PageBuilder {
         let mut res = Vec::new();
 
         loop {
-            let f_res = self.front.build_page_file(i, cards, bc)?;
+            let f_res = self.front.build_page_file(i, cards, bc, false)?;
             if let Some(r) = &f_res {
                 res.push(r.clone());
             }
 
             if let Some(bk) = &self.back {
-                let b_res = bk.build_page_file(i, &mut card_backs, bc)?;
+                let b_res = bk.build_page_file(i, &mut card_backs, bc, true)?;
                 if let Some(r) = b_res {
                     res.push(r);
                 }
@@ -78,14 +78,14 @@ impl PageBuilder {
         let mut result = String::new();
 
         loop {
-            let f_res = self.front.build_page_string(page_num, cards, bc)?;
+            let f_res = self.front.build_page_string(page_num, cards, bc, false)?;
             if let Some(r) = &f_res {
                 result.push_str(r);
                 page_num += 1;
             }
 
             if let Some(bk) = &self.back {
-                let b_res = bk.build_page_string(page_num, &mut card_backs, bc)?;
+                let b_res = bk.build_page_string(page_num, &mut card_backs, bc, true)?;
                 if let Some(r) = &b_res {
                     result.push_str(r);
                     page_num += 1;

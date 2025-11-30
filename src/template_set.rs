@@ -64,11 +64,12 @@ impl TemplateSet {
         page_num: usize,
         cards: &mut IT,
         bc: &mut BuildConfig,
+        reverse: bool,
     ) -> anyhow::Result<Option<String>> {
         let mut cards_str = String::new();
         for i in 0..bc.dims.per_page() {
             if let Some((cnum, (c, cpos, this_card_num))) = cards.next() {
-                let (x, y) = bc.dims.pos(i);
+                let (x, y) = bc.dims.pos(i, reverse);
                 let mut map = HashMap::new();
                 map.insert("card_num", TData::UInt(cnum));
                 map.insert("type_num", TData::UInt(cpos));
@@ -112,8 +113,9 @@ impl TemplateSet {
         n: usize,
         cards: &mut IT,
         bc: &mut BuildConfig,
+        reverse: bool,
     ) -> anyhow::Result<Option<String>> {
-        let s = match self.build_page_string(n, cards, bc)? {
+        let s = match self.build_page_string(n, cards, bc, reverse)? {
             Some(s) => s,
             None => return Ok(None),
         };

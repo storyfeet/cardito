@@ -115,8 +115,4 @@ impl BuildConfig {
             multipage: clp.value_of("multipage").map(|c| c.to_string()),
         })
     }
-
-    pub fn set_reverse(&mut self, b: bool) {
-        self.dims.reverse = b;
-    }
 }

@@ -23,7 +23,6 @@ pub struct Dimensions {
     margin: f64,*/
     spread_x: Spread,
     spread_y: Spread,
-    pub reverse: bool,
 }
 
 fn float_or(data: &HashMap<String, TData>, s: &str, fl: f64) -> f64 {
@@ -70,12 +69,11 @@ impl Dimensions {
             columns,
             spread_x,
             spread_y,
-            reverse: false,
         }
     }
 
-    pub fn pos(&self, n: usize) -> (f64, f64) {
-        let x = match self.reverse {
+    pub fn pos(&self, n: usize, reverse: bool) -> (f64, f64) {
+        let x = match reverse {
             false => n % self.columns,
             true => (self.columns - 1) - (n % self.columns),
         };

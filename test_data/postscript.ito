@@ -1,0 +1,36 @@
+{{export 
+    card_files = ["cards.crd"];
+    card_width = 45;
+    card_height= 60;
+    padding = 1;
+    margin=4;
+}}
+
+{{@export file_wrap}}
+/hello {10 10 moveto} def
+{{/export}}
+
+{{@export extra -}}
+    {{# Anything to appear on every page once #}}
+{{- /export}}
+
+{{global front}}
+	
+newpath
+0 0 moveto
+0 100 lineto
+100 100 lineto
+closepath
+stroke
+	
+{{/global}}
+
+{{global back}}
+newpath
+0 0 moveto
+0 100 lineto
+100 100 lineto
+closepath
+stroke
+{{/global}}
+

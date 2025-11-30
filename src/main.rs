@@ -1,19 +1,19 @@
 mod build_config;
 mod dimensions;
 mod imports;
+mod page_builder;
 mod spread;
 mod template_set;
 mod templates;
-mod page_builder;
 
 use card_format::Card;
 use clap::*;
 use err_tools::*;
+use page_builder::PageBuilder;
 use spread::SpreadIter;
 use template_set::TemplateSet;
 use templito::func_man::{BasicFuncs, FuncManager as FMan};
 use templito::TData;
-use page_builder::PageBuilder;
 
 fn main() -> anyhow::Result<()> {
     let clp = Command::new("Cardito")
@@ -49,7 +49,7 @@ fn main() -> anyhow::Result<()> {
             arg!(--fpath_temp [fpath_temp] "A Template describing where the front files will output"),
             arg!(--bpath_temp [fpath_temp] "A Template describing where the back files will output"),
             arg!(-i --imports [imports] "Location of any templates to with global functions").max_values(100),
-            arg!(-m --multipage "Put all the output in one file"),
+            arg!(-m --multipage [output] "Put all the output in one file"),
         ]))
         .subcommand(Command::new("table").about("Print table of key values").args(&[
                 arg!(<card_file> "The name of the card file" ),
@@ -79,7 +79,6 @@ fn main() -> anyhow::Result<()> {
         build_cards(sub, fman)?;
     }
 
-
     Ok(())
 }
 
@@ -104,14 +103,13 @@ pub fn build_cards(clp: &ArgMatches, fman: BasicFuncs) -> anyhow::Result<()> {
 
     //todo spread cards
 
-
     let builder = PageBuilder::new(
         TemplateSet::try_new("front", &bc.config, &mut bc.tman)?.unwrap(),
         TemplateSet::try_new("back", &bc.config, &mut bc.tman)?,
     );
 
-    let flist = builder.build_page_files(SpreadIter::new(&cards).enumerate(), &mut bc)?;
-    
+    let flist = builder.build(&mut SpreadIter::new(&cards).enumerate(), &mut bc)?;
+
     if flist.len() == 0 {
         println!(r#"Nothing to make please add a global template for either "front" or "back""#);
         println!(r#"Hint "{{{{@global front}}}}...{{{{/global}}}}"#);
@@ -120,7 +118,6 @@ pub fn build_cards(clp: &ArgMatches, fman: BasicFuncs) -> anyhow::Result<()> {
     for f in flist {
         println!("{}", f);
     }
-
 
     Ok(())
 }
@@ -163,18 +160,14 @@ pub fn init(clp: &ArgMatches) -> anyhow::Result<()> {
     Ok(())
 }
 
-pub fn build_table(clp:&ArgMatches) -> anyhow::Result<()>{
+pub fn build_table(clp: &ArgMatches) -> anyhow::Result<()> {
     let f = clp.value_of("card_file").e_str("No Card File Provided")?;
     let cf = std::fs::read_to_string(f)?;
     let cl = card_format::parse_cards(&cf)?;
 
-    for (n,c) in cl.iter().enumerate() {
-        println!("{:2} : {}",n,c.name);
+    for (n, c) in cl.iter().enumerate() {
+        println!("{:2} : {}", n, c.name);
     }
-
-
-    
-
 
     Ok(())
 }

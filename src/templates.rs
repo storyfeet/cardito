@@ -1,12 +1,12 @@
 pub const PAGE_TEMPLATE: &'static str = r##"
-{{- let u=first .units "mm" ; w=first .page_width 210 ; h = first .page_height 297 -}}
+{{- let u=first $1.units "mm" ; w=first $1.page_width 210 ; h = first $1.page_height 297 -}}
 <svg version="1.1" 
     width="{{$w}}{{$u}}" 
     height="{{$h}}{{$u}}" 
     viewBox="0 0 {{$w}} {{$h}}" 
     xmlns="http://www.w3.org/2000/svg"
 >
-{{first .extra ""}}
+{{first $1.extra ""}}
 {{.cards}}
 </svg>
 "##;

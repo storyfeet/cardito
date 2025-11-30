@@ -61,6 +61,7 @@ impl TemplateSet {
 
     pub fn build_page_string<'a, IT: Iterator<Item = (usize, (&'a Card, usize, usize))>>(
         &self,
+        page_num: usize,
         cards: &mut IT,
         bc: &mut BuildConfig,
     ) -> anyhow::Result<Option<String>> {
@@ -93,11 +94,12 @@ impl TemplateSet {
             }
         }
 
-        bc.config
-            .insert("cards".to_string(), TData::String(cards_str));
+        let mut page_map = HashMap::new();
+        page_map.insert("cards".to_string(), TData::String(cards_str));
+        page_map.insert("page_num".to_string(), TData::UInt(page_num));
 
         Ok(Some(self.page.run(
-            &[&bc.config],
+            &[&page_map, &bc.config],
             &mut bc.tman,
             &bc.fman,
         )?))
@@ -105,23 +107,13 @@ impl TemplateSet {
 
     ///@return Path of written file
 
-    pub fn build_pages<'a, IT: Clone + Iterator<Item = (usize, (&'a Card, usize, usize))>>(
-        &self,
-        mut cards: IT,
-        bc: &mut BuildConfig,
-    )-> anyhow::Result<()>{
-             
-            
-        Ok(())
-    }
-
     pub fn build_page_file<'a, IT: Iterator<Item = (usize, (&'a Card, usize, usize))>>(
         &self,
         n: usize,
         cards: &mut IT,
         bc: &mut BuildConfig,
     ) -> anyhow::Result<Option<String>> {
-        let s = match self.build_page_string(cards, bc)? {
+        let s = match self.build_page_string(n, cards, bc)? {
             Some(s) => s,
             None => return Ok(None),
         };

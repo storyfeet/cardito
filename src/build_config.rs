@@ -13,6 +13,7 @@ pub struct BuildConfig {
     pub tman: TMan,
     pub fman: BasicFuncs,
     pub dims: Dimensions,
+    pub multipage: Option<String>,
 }
 
 pub fn func_man(clp: &ArgMatches) -> BasicFuncs {
@@ -111,8 +112,10 @@ impl BuildConfig {
             fman,
             config,
             dims,
+            multipage: clp.value_of("multipage").map(|c| c.to_string()),
         })
     }
+
     pub fn set_reverse(&mut self, b: bool) {
         self.dims.reverse = b;
     }

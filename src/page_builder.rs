@@ -2,6 +2,8 @@ use crate::build_config::BuildConfig;
 use crate::template_set::TemplateSet;
 use card_format::Card;
 use err_tools::*;
+use std::collections::HashMap;
+use templito::TData;
 
 pub struct PageBuilder {
     front: TemplateSet,
@@ -97,7 +99,13 @@ impl PageBuilder {
             }
         }
 
-        //TODO Wrap result in file wrapper if exists of some kind
+        if let Some(wrap) = bc.tman.get("file_wrap").map(|c| c.clone()) {
+            let mut map = HashMap::new();
+            map.insert("content".to_string(), TData::String(result.clone()));
+            map.insert("num_pages".to_string(), TData::UInt(page_num - 1));
+            let wrap_res = wrap.run(&[&map, &bc.config], &mut bc.tman, &bc.fman)?;
+            return Ok(wrap_res);
+        }
 
         Ok(result)
     }

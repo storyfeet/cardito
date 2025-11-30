@@ -1,5 +1,4 @@
 use crate::build_config::BuildConfig;
-use crate::templates;
 use card_format::Card;
 use err_tools::*;
 use std::collections::HashMap;
@@ -7,8 +6,8 @@ use std::str::FromStr;
 use templito::{temp_man::BasicTemps as TMan, TData, TreeTemplate, KV};
 
 pub struct TemplateSet {
-    pub page: TreeTemplate,
     pub card: TreeTemplate,
+    pub page_wrap: TreeTemplate,
     pub card_wrap: TreeTemplate,
     pub file: TreeTemplate,
 }
@@ -42,19 +41,19 @@ impl TemplateSet {
             }
         };
 
-        let page = tman.get("page").map(|c| c.clone()).unwrap_or_else(|| {
-            templito::TreeTemplate::from_str(templates::PAGE_TEMPLATE)
-                .expect("Builtin templates should work (PAGE_TEMPLATE)")
-        });
-        let card_wrap = tman.get("card_wrap").map(|c| c.clone()).unwrap_or_else(|| {
-            templito::TreeTemplate::from_str(templates::CARD_WRAP)
-                .expect("Builtin Templates should work (CARD_WRAP)")
-        });
+        let page_wrap = tman
+            .get("page_wrap")
+            .expect("page_wrap - should be auto set")
+            .clone();
+        let card_wrap = tman
+            .get("card_wrap")
+            .expect("card_wrap - should be auto set")
+            .clone();
 
         Ok(Some(TemplateSet {
             card,
             file,
-            page,
+            page_wrap,
             card_wrap,
         }))
     }
@@ -99,7 +98,7 @@ impl TemplateSet {
         page_map.insert("cards".to_string(), TData::String(cards_str));
         page_map.insert("page_num".to_string(), TData::UInt(page_num));
 
-        Ok(Some(self.page.run(
+        Ok(Some(self.page_wrap.run(
             &[&page_map, &bc.config],
             &mut bc.tman,
             &bc.fman,

@@ -1,4 +1,4 @@
-use crate::dimensions::Dimensions;
+use crate::{dimensions::Dimensions, templates};
 use clap::*;
 use err_tools::*;
 use std::collections::HashMap;
@@ -98,10 +98,37 @@ impl BuildConfig {
             );
         }
 
+        let out_format = clp.value_of("format").unwrap_or("svg");
+        config.insert(
+            "out_format".to_string(),
+            TData::String(out_format.to_string()),
+        );
+
         //Run function imports
 
         if let Some(s) = config.get("imports") {
             crate::imports::import_templates_tdata(s, &mut tman, &fman)?;
+        }
+
+        if tman.get("page_wrap") == None {
+            tman.insert(
+                "page_wrap".to_string(),
+                templates::select_template("page", out_format),
+            );
+        }
+
+        if tman.get("card_wrap") == None {
+            tman.insert(
+                "card_wrap".to_string(),
+                templates::select_template("card", out_format),
+            );
+        }
+
+        if tman.get("file_wrap") == None {
+            tman.insert(
+                "file_wrap".to_string(),
+                templates::select_template("file", out_format),
+            );
         }
 
         //finalize other parts

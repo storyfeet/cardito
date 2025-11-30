@@ -50,6 +50,7 @@ fn main() -> anyhow::Result<()> {
             arg!(--bpath_temp [fpath_temp] "A Template describing where the back files will output"),
             arg!(-i --imports [imports] "Location of any templates to with global functions").max_values(100),
             arg!(-m --multipage [output] "Put all the output in one file"),
+            arg!(--format [format] "The format of the output (svg/ps)"),
         ]))
         .subcommand(Command::new("table").about("Print table of key values").args(&[
                 arg!(<card_file> "The name of the card file" ),

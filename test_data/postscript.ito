@@ -6,15 +6,17 @@
     margin=4;
 }}
 
-{{@export file_wrap}}
-/hello {10 10 moveto} def
+{{@export file_extra}}
+	Every File:
+	/hello {10 10 moveto} def
 {{/export}}
 
 {{@export extra -}}
     {{# Anything to appear on every page once #}}
+	Every Page:
 {{- /export}}
 
-{{global front}}
+{{global front -}}
 	
 newpath
 0 0 moveto
@@ -23,14 +25,14 @@ newpath
 closepath
 stroke
 	
-{{/global}}
+{{- /global}}
 
-{{global back}}
+{{global back -}}
 newpath
 0 0 moveto
 0 100 lineto
 100 100 lineto
 closepath
 stroke
-{{/global}}
+{{- /global}}
 

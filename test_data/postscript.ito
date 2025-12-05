@@ -1,38 +1,52 @@
 {{export 
     card_files = ["cards.crd"];
-    card_width = 45;
-    card_height= 60;
+	page_width = 595;
+	page_height = 800;
+    card_width = 150;
+    card_height= 200;
     padding = 1;
     margin=4;
 }}
 
 {{@export file_extra}}
-	Every File:
-	/hello {10 10 moveto} def
+/title {
+	8 180 moveto
+	/Arial-Bold 14 selectfont
+	show
+} def
+
+/tdef { exch def} def
+
+/rect { /h tdef /w tdef
+	w 0 rlineto
+	0 h rlineto
+	0 w sub 0 rlineto
+	closepath
+} def
+
+/border {
+	0 0 moveto
+	{{$card_width}} {{$card_height}} rect stroke
+} def
+
 {{/export}}
+
 
 {{@export extra -}}
     {{# Anything to appear on every page once #}}
-	Every Page:
 {{- /export}}
 
 {{global front -}}
 	
-newpath
-0 0 moveto
-0 100 lineto
-100 100 lineto
-closepath
-stroke
+border
+
+({{.Name}}) title
 	
 {{- /global}}
 
 {{global back -}}
-newpath
-0 0 moveto
-0 100 lineto
-100 100 lineto
-closepath
-stroke
+
+({{.Name}}) title
+
 {{- /global}}
 

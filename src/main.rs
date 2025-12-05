@@ -41,7 +41,7 @@ fn main() -> anyhow::Result<()> {
         .subcommand(Command::new("build").about("build cards to svg").args(&[
             arg!(-f --file [file_name] "The primary template file"),
             arg!(-t --templates [templates] "The file or folder where utility templates are found"),
-            arg!(-c --cards [cards] "The card file"),
+            arg!(-c --cards [cards] ... "The card files").max_values(100),
             //arg!(-o --output [out_file] "The file to write the output to"),
             arg!(-v --vars [vars] ... r#"K V pairs of values interpreted as Template data eg name:"pete""#).max_values(100),
             arg!(--fpath [fpath] "The base path for card fronts to go ({{.page_number}}.svg will be appended)"),
@@ -94,12 +94,15 @@ pub fn print_funcs(clp: &ArgMatches, fman: &BasicFuncs) {
 pub fn build_cards(clp: &ArgMatches, fman: BasicFuncs) -> anyhow::Result<()> {
     let mut bc = build_config::BuildConfig::try_new(clp, fman)?;
 
-    let cards = if let Some(card_path) = bc.config.get("card_files") {
-        read_cards(card_path)?
-    } else if let Some(card_string) = bc.config.get("card_string") {
-        card_format::parse_cards(&card_string.to_string())?
+    let mut cards = Vec::new();
+    if let Some(TData::List(card_paths)) = bc.config.get("card_files") {
+        for path in card_paths {
+            let mut file_cards =
+                read_cards(path).e_string(format!("Could not parse file: {}", path))?;
+            cards.append(&mut file_cards);
+        }
     } else {
-        return e_str("No Cards supplied: use 'card_files' or 'card_string'");
+        return e_str("No Cards supplied: use 'card_files'");
     };
 
     //todo spread cards

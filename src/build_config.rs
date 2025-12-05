@@ -75,8 +75,11 @@ impl BuildConfig {
         }
 
         //Add data from clap to config
-        if let Some(s) = clp.value_of("cards") {
-            config.insert("card_files".to_string(), TData::String(s.to_string()));
+        if let Some(ar) = clp.values_of("cards") {
+            config.insert(
+                "card_files".to_string(),
+                TData::List(ar.map(|v| TData::String(v.to_string())).collect()),
+            );
         }
         if let Some(s) = clp.value_of("fpath") {
             config.insert("front_path".to_string(), TData::String(s.to_string()));
